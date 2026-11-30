@@ -88,6 +88,11 @@ resource "aws_instance" "app" {
   }
 
   tags = { Name = "ejercicio5-app" }
+
+  # Una AMI más reciente de Ubuntu no debe reemplazar la VM existente (se perderían los datos de MySQL).
+  lifecycle {
+    ignore_changes = [ami]
+  }
 }
 
 # Inventario que consume Ansible; la ruta de la llave es la del contenedor de herramientas.
