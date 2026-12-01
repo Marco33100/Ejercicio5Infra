@@ -15,7 +15,7 @@ Flujo completo y justificación de cada decisión: [docs/arquitectura.md](docs/a
 
 | Herramienta | Alcance | Por qué |
 |---|---|---|
-| **Terraform** | Aprovisionamiento: llave SSH, grupo de seguridad (firewall) y VM EC2 en AWS | Declarativo, con estado y plan previo (`plan`); recrea la misma infraestructura desde cero y la destruye con un comando. |
+| **Terraform** | Aprovisionamiento: llave SSH, grupo de seguridad (firewall) y VM EC2 en AWS | Declarativo, con plan previo (`plan`) y estado remoto en S3; recrea la misma infraestructura desde cero y la destruye con un comando. |
 | **Ansible** | Configuración: instala Docker desde su repositorio oficial, copia la aplicación, escribe los secretos y despliega | Terraform no configura el sistema operativo. Ansible lo hace por SSH, sin agentes en la VM, con tareas idempotentes y verificaciones al final. |
 | **Docker Compose** | Ejecución: MySQL 8.4, API y cliente en una red interna | Usa los mismos `Dockerfile` de cada repositorio; las imágenes se construyen en la VM directamente desde GitHub. |
 | **AWS EC2 (plan gratuito)** | Servicio cloud | El plan gratuito de cuentas creadas desde el 15/07/2025 no genera cargos: al agotar los créditos los recursos se detienen. `m7i-flex.large` (2 vCPU, 8 GB) es elegible. |
@@ -90,11 +90,12 @@ Otros comandos:
 ## Seguridad
 
 - Los secretos solo viven en `secrets.env` (ignorado por Git) y en `/opt/ejercicio5/.env` de la VM con permisos `600`.
-- Terraform genera la llave SSH. La privada queda en `.ssh/` y en `terraform.tfstate`, ambos ignorados por Git.
+- Terraform genera la llave SSH. La privada queda en `.ssh/` (ignorado por Git) y en el estado de Terraform, que vive en un bucket de S3 privado (`ejercicio5-tfstate-marco33100`, región `us-east-2`) con control de versiones, configurado en [backend.tf](terraform/backend.tf).
 - El usuario inicial solo se crea la primera vez que arranca MySQL (volumen vacío).
 
 ## Limitaciones
 
-- El estado de Terraform es local. Para trabajar en equipo convendría un backend remoto (S3).
+- El estado de Terraform está en S3 pero **sin bloqueo**: Terraform 1.9.8 no admite `use_lockfile` (llegó en la 1.10). Con un solo administrador basta; con más convendría actualizar Terraform y activarlo.
+- Para reproducir desde cero hay que crear antes el bucket de S3 del estado (el nombre está en `terraform/backend.tf`), y el usuario IAM necesita permisos de S3 además de EC2.
 - La IP pública cambia si la VM se detiene y se vuelve a iniciar; `apply` regenera el inventario.
 - La API guarda las contraseñas en texto plano: es una limitación del código existente, no de esta infraestructura.

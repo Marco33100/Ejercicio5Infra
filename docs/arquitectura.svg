@@ -141,7 +141,7 @@
     <text x="920" y="846">• Métricas de Spring en el puerto interno :9091, no expuesto</text>
     <text x="920" y="874">• MySQL sin puertos publicados: solo la API lo alcanza</text>
     <text x="920" y="902">• Secretos en secrets.env (fuera de Git) → .env en la VM con permisos 600</text>
-    <text x="920" y="930">• Llave SSH generada por Terraform; estado local fuera del repositorio</text>
+    <text x="920" y="930">• Llave SSH generada por Terraform; estado remoto en S3</text>
   </g>
 
   <!-- ⑦ Retroalimentación -->
