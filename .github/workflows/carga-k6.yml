@@ -27,6 +27,8 @@ jobs:
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
         run: |
           mkdir -p performance/resultados
+          # El contenedor de k6 corre con otro usuario y necesita poder escribir el reporte.
+          chmod 777 performance/resultados
           docker run --rm -v "$PWD/performance:/perf" \
             -e BASE_URL -e ADMIN_EMAIL -e ADMIN_PASSWORD \
             -e K6_WEB_DASHBOARD=true -e K6_WEB_DASHBOARD_EXPORT=/perf/resultados/reporte_actions.html \
@@ -38,3 +40,4 @@ jobs:
         with:
           name: reporte-k6
           path: performance/resultados/*_actions.*
+          if-no-files-found: error
