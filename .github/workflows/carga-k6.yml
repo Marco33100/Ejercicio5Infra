@@ -10,6 +10,16 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
 
+      - name: Validar datos y que la app responda
+        env:
+          BASE_URL: ${{ vars.K6_BASE_URL }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          [ -n "$BASE_URL" ] || { echo "::error::Falta la variable K6_BASE_URL"; exit 1; }
+          [ -n "$ADMIN_EMAIL" ] && [ -n "$ADMIN_PASSWORD" ] || { echo "::error::Faltan los secretos ADMIN_EMAIL o ADMIN_PASSWORD"; exit 1; }
+          curl -fsS --max-time 15 -o /dev/null "$BASE_URL/login" || { echo "::error::La app no responde en K6_BASE_URL"; exit 1; }
+
       - name: Ejecutar k6 contra el despliegue propio
         env:
           BASE_URL: ${{ vars.K6_BASE_URL }}
