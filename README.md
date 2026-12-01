@@ -87,6 +87,12 @@ Otros comandos:
 | `.\iac.ps1 ssh` | Entra a la VM |
 | `.\iac.ps1 destroy` | Elimina todos los recursos de AWS |
 
+## GitHub Actions
+
+- [terraform.yml](.github/workflows/terraform.yml): `init` y `plan` en cada cambio de `terraform/` y en Pull Requests; `apply` solo a mano (*Run workflow*, `accion = apply`) y solo desde `main`. Se detiene si el plan destruye o reemplaza recursos de AWS. Secretos requeridos: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` y `ADMIN_CIDR` (tu IP pública con `/32`; sin él Terraform abriría SSH a la IP del servidor de GitHub). El estado está en S3, así que los servidores del flujo ven la misma infraestructura que tu equipo. Los archivos locales (`.ssh/ejercicio5.pem`, `ansible/inventory.ini`) aparecen como "por agregar" en cada ejecución: es esperado.
+- [carga-k6.yml](.github/workflows/carga-k6.yml): prueba de carga k6 a demanda contra la VM. Requiere la variable `K6_BASE_URL` y los secretos `ADMIN_EMAIL` y `ADMIN_PASSWORD`; publica el reporte HTML como artefacto.
+- El despliegue con Ansible (`.\iac.ps1 deploy`) sigue ejecutándose desde el equipo del administrador.
+
 ## Seguridad
 
 - Los secretos solo viven en `secrets.env` (ignorado por Git) y en `/opt/ejercicio5/.env` de la VM con permisos `600`.

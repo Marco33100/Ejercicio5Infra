@@ -8,7 +8,7 @@
 
 1. **Control de versiones.** El código vive en tres repositorios de GitHub: cliente, API e infraestructura. Los cambios llegan a `main` mediante ramas y Pull Requests.
 2. **Integración continua.** GitHub Actions descarga `main` de cada aplicación en cada push, compila con Maven, ejecuta las pruebas (Surefire), mide cobertura (JaCoCo), analiza calidad (SonarQube Cloud) y seguridad (Semgrep), y publica los reportes como artefactos.
-3. **Infraestructura como Código.** `.\iac.ps1 up` ejecuta Terraform, que crea en AWS la llave SSH, el Security Group y la VM y genera el inventario. Después ejecuta Ansible, que entra por SSH, instala Docker y despliega la aplicación con Docker Compose.
+3. **Infraestructura como Código.** `.\iac.ps1 up` ejecuta Terraform, que crea en AWS la llave SSH, el Security Group y la VM y genera el inventario. Después ejecuta Ansible, que entra por SSH, instala Docker y despliega la aplicación con Docker Compose. Terraform también corre en GitHub Actions (`terraform.yml`): `plan` automático en cada cambio de `terraform/` y `apply` solo manual, con el estado en S3.
 4. **Despliegue cloud.** En la VM EC2 corren el cliente web (único servicio de la app expuesto, puerto 80), la API REST (solo red interna) y MySQL (volumen persistente). Las imágenes se construyen en la VM desde `main`.
 5. **Monitoreo y observabilidad.** Prometheus recolecta las métricas de Spring Boot (puerto interno 9091) y de la VM (node-exporter) y evalúa 5 reglas de alerta. Alloy envía los logs de los contenedores a Loki. Grafana (puerto 3000) muestra el tablero, las alertas y los logs.
 6. **Rendimiento.** k6 genera carga controlada contra el cliente con el flujo real de un usuario.

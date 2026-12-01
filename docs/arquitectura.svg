@@ -54,7 +54,7 @@
 
   <!-- ③ IaC -->
   <rect x="260" y="240" width="640" height="120" rx="10" fill="#f5f0ff" stroke="#7b42bc"/>
-  <text x="580" y="263" text-anchor="middle" class="t">③ Infraestructura como Código · .\iac.ps1 up</text>
+  <text x="580" y="263" text-anchor="middle" class="t">③ Infraestructura como Código · .\iac.ps1 up · GitHub Actions</text>
   <rect x="280" y="280" width="260" height="64" rx="6" class="b" stroke="#7b42bc"/>
   <text x="410" y="305" text-anchor="middle" class="n">Terraform · aprovisiona</text>
   <text x="410" y="324" text-anchor="middle" class="s">llave SSH · Security Group · EC2</text>
