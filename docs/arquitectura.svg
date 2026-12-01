@@ -31,14 +31,14 @@
   <rect x="280" y="142" width="320" height="34" rx="5" class="b" stroke="#24292f"/>
   <text x="440" y="164" text-anchor="middle" class="s">Ejercicio5Infra · IaC · monitoreo · k6</text>
 
-  <!-- ② Jenkins -->
+  <!-- ② GitHub Actions -->
   <rect x="680" y="20" width="900" height="170" rx="10" fill="#eef4fb" stroke="#335061"/>
-  <text x="1130" y="44" text-anchor="middle" class="t">② Jenkins (Docker local) · integración continua</text>
+  <text x="1130" y="44" text-anchor="middle" class="t">② GitHub Actions (nube) · integración continua</text>
   <g class="s" text-anchor="middle">
     <rect x="700" y="80" width="150" height="60" rx="6" class="b" stroke="#335061"/><text x="775" y="106" class="n">Checkout</text><text x="775" y="124">rama main</text>
     <rect x="875" y="80" width="150" height="60" rx="6" class="b" stroke="#335061"/><text x="950" y="106" class="n">Maven</text><text x="950" y="124">build + Surefire</text>
     <rect x="1050" y="80" width="150" height="60" rx="6" class="b" stroke="#335061"/><text x="1125" y="106" class="n">JaCoCo</text><text x="1125" y="124">cobertura 100 %</text>
-    <rect x="1225" y="80" width="150" height="60" rx="6" class="b" stroke="#335061"/><text x="1300" y="106" class="n">SonarQube</text><text x="1300" y="124">calidad</text>
+    <rect x="1225" y="80" width="150" height="60" rx="6" class="b" stroke="#335061"/><text x="1300" y="106" class="n">SonarQube Cloud</text><text x="1300" y="124">calidad</text>
     <rect x="1400" y="80" width="150" height="60" rx="6" class="b" stroke="#335061"/><text x="1475" y="106" class="n">Semgrep</text><text x="1475" y="124">SAST</text>
   </g>
   <path class="e" d="M850,110 H873"/><path class="e" d="M1025,110 H1048"/><path class="e" d="M1200,110 H1223"/><path class="e" d="M1375,110 H1398"/>

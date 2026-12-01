@@ -7,7 +7,7 @@
 ## Flujo
 
 1. **Control de versiones.** El código vive en tres repositorios de GitHub: cliente, API e infraestructura. Los cambios llegan a `main` mediante ramas y Pull Requests.
-2. **Integración continua.** Jenkins, en un contenedor local, descarga `main` de cada aplicación, compila con Maven, ejecuta las pruebas (Surefire), mide cobertura (JaCoCo), analiza calidad (SonarQube) y seguridad (Semgrep), y publica los reportes.
+2. **Integración continua.** GitHub Actions descarga `main` de cada aplicación en cada push, compila con Maven, ejecuta las pruebas (Surefire), mide cobertura (JaCoCo), analiza calidad (SonarQube Cloud) y seguridad (Semgrep), y publica los reportes como artefactos.
 3. **Infraestructura como Código.** `.\iac.ps1 up` ejecuta Terraform, que crea en AWS la llave SSH, el Security Group y la VM y genera el inventario. Después ejecuta Ansible, que entra por SSH, instala Docker y despliega la aplicación con Docker Compose.
 4. **Despliegue cloud.** En la VM EC2 corren el cliente web (único servicio de la app expuesto, puerto 80), la API REST (solo red interna) y MySQL (volumen persistente). Las imágenes se construyen en la VM desde `main`.
 5. **Monitoreo y observabilidad.** Prometheus recolecta las métricas de Spring Boot (puerto interno 9091) y de la VM (node-exporter) y evalúa 5 reglas de alerta. Alloy envía los logs de los contenedores a Loki. Grafana (puerto 3000) muestra el tablero, las alertas y los logs.
@@ -19,8 +19,8 @@
 | Decisión | Alternativas consideradas | Motivo |
 |---|---|---|
 | **GitHub** | GitLab, Bitbucket | Los repositorios ya existían ahí. Los PR dejan trazabilidad de cada cambio. |
-| **Jenkins** en Docker local | GitHub Actions | Ya estaba configurado desde las unidades I y II, con SonarQube y MySQL de CI en la misma red de Docker. |
-| **SonarQube + Semgrep** | Solo uno de los dos | Son complementarios: Sonar mide calidad y deuda técnica, Semgrep busca patrones de seguridad (SAST). |
+| **GitHub Actions** | Jenkins en Docker local (unidades I y II) | Corre en la nube sin servidores propios y vive en el mismo repositorio (`.github/workflows/ci.yml`). Jenkins se conserva como evidencia histórica. |
+| **SonarQube Cloud + Semgrep** | Solo uno de los dos | Son complementarios: Sonar mide calidad y deuda técnica, Semgrep busca patrones de seguridad (SAST). |
 | **AWS EC2** | Render, Oracle Cloud, Azure | Render no permite crear servicios gratuitos con Terraform (su API lo bloquea). El plan gratuito de AWS da créditos sin riesgo de cargos, y `m7i-flex.large` alcanza para la app y el monitoreo. |
 | **Terraform + Ansible** | Solo Terraform con *user-data*, solo Ansible | Terraform aprovisiona (crea recursos de AWS con estado y plan previo) y Ansible configura (instala y despliega por SSH). Juntos cubren las dos fases que pide la rúbrica, cada una con la herramienta adecuada. |
 | **Docker Compose** en una VM | Kubernetes (EKS), ECS | Para 3 servicios de aplicación y 5 de monitoreo, Compose basta. Kubernetes añadiría costo y complejidad sin beneficio a esta escala. |
