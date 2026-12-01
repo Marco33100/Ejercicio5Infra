@@ -1,0 +1,30 @@
+name: Prueba de carga k6
+
+# Solo se lanza a mano (Run workflow): genera carga real sobre la VM propia de AWS.
+on:
+  workflow_dispatch:
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
+
+      - name: Ejecutar k6 contra el despliegue propio
+        env:
+          BASE_URL: ${{ vars.K6_BASE_URL }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          mkdir -p performance/resultados
+          docker run --rm -v "$PWD/performance:/perf" \
+            -e BASE_URL -e ADMIN_EMAIL -e ADMIN_PASSWORD \
+            -e K6_WEB_DASHBOARD=true -e K6_WEB_DASHBOARD_EXPORT=/perf/resultados/reporte_actions.html \
+            grafana/k6:1.1.0 run --summary-export /perf/resultados/resumen_actions.json /perf/carga.js
+
+      - name: Publicar reporte de k6
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f  # v6
+        with:
+          name: reporte-k6
+          path: performance/resultados/*_actions.*
